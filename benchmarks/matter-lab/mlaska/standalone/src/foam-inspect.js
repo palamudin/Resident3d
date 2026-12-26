@@ -41,7 +41,7 @@ const foamNames=[
  'Flume spray cards at a distance. Try C.',
  'Surface splashes from raindrops. Select rain to see them.',
  'Orange marks active impact sites on the water mesh.',
- 'Gold shows air released into the beach flow this step.',
+ 'Gold shows local contact drive. This is not a gas birth measurement.',
  'Orange flows inland. Blue flows back out to sea.',
  'Orange is new air on wetted shingle. Cyan is total surface film (wet and drained), not an age marker.'
 ]

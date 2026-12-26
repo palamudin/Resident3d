@@ -590,7 +590,19 @@ function makeFroth(h,bed,q,stride,opt,dye){
    const drain=dt*((opt.cove?1.36:3.2)+2.4*drive),aged=w*drain/(1+drain)
    fine[i]=f-upF;coarse[i]=c-upC
    wet[i]=(w-aged)*wetLife
-   drained[i]=(d+aged)*dryLife/(1+1.8*pop*drive)
+   // Match the surfacing budget, but let a thin isolated remnant vent
+   // faster than a dense pack in converging surface flow. No gas is born
+   // here, and current cannot prolong a dry patch.
+   const oldFilm=d+aged
+   if(opt.cove&&oldFilm>0){
+     const lane=i%stride
+     const left=lane>1&&h[i-1]>.001?V(i-1):V(i)
+     const right=lane<NX&&h[i+1]>.001?V(i+1):V(i)
+     const dense=smooth(.00010,.0019,depth*oldFilm)
+     const gather=smooth(.018,.36,left-right)
+     const shelter=dense*(.44+.56*gather)
+     drained[i]=oldFilm*exp(-pop*(1.32-.76*shelter))/(1+1.8*pop*drive)
+   }else drained[i]=oldFilm*dryLife/(1+1.8*pop*drive)
  }
  function fields(ticks){
    const age=ticks*DT,seq=(ticks/2)|0
@@ -1675,6 +1687,7 @@ function makeRafts(w,obstacles=true){
  const base=new Float32Array(cap),fading=new Uint8Array(cap),near=new Uint8Array(cap)
  // carrier state is optical only. The liquid solver owns gas mass and
  // signed surface velocity. Stamp links by material identity, not slot ID.
+ const fatigue=new Float32Array(cap)
  const shareWet=new Float32Array(cap),sharedWith=new Int16Array(cap),linkedAt=new Float32Array(cap)
  const skin=w.foam.surfaceU
  let mergers=0,recovered=0
@@ -1703,6 +1716,7 @@ function makeRafts(w,obstacles=true){
  function sample(x,z,needFilm){
    const col=(z+.008*x*x-GATE)/DX
    depth=film=vx=vz=bulkU=close=core=0
+   if(needFilm)wetShare=forcing=0
    if(col<0||col>NX-1||x< -12||x>=12)return
    const lane=min(NZ-1e-6,x/.60+NZ*.5),j=floor(lane),i=min(NX-2,col|0)
    const a=j*stride+i+1,b=j===NZ-1?i+1:a+stride
@@ -1876,6 +1890,8 @@ function makeRafts(w,obstacles=true){
    s[b+6]+=amount*max(0,s[a+6]-s[b+6])
    s[b+7]+=amount*max(0,s[a+7]-s[b+7],.67*closing-s[b+7])
    m[p+10]+=amount*max(0,m[o+10]-m[p+10])
+   // Keep each seed and its rupture history through an overlap.
+   // Joining can shelter an intact strand, but never un-pop one.
    fading[id]=2;sharedWith[id]=neighbour;linkedAt[id]=m[p+8];mergers++
  }
  function seed(x,z){
@@ -1890,7 +1906,7 @@ function makeRafts(w,obstacles=true){
    m[o]=x;m[o+1]=z;m[o+2]=r;m[o+3]=.035
    m[o+4]=m[o+7]=A;m[o+5]=B;m[o+6]=-B
    m[o+8]=((Math.imul(++births,0x9e3779)+0x34db8d)&0xffffff)/16777216
-   m[o+9]=m[o+10]=0
+   m[o+9]=m[o+10]=0;fatigue[id]=0
    // The sheet forms along u = z + .008*x*x. Register its tangent
    // in the patch's starting frame, once. The inverse material map
    // subsequently transports it through rotation, shear and folding.
@@ -1964,8 +1980,19 @@ function makeRafts(w,obstacles=true){
     }else if(film<.000004)fading[id]=1
     else if(fading[id]===1&&film>.000012){fading[id]=0;recovered++}
     shareWet[id]=wetShare
-    const weight=fading[id]?m[o+3]-DT/(fading[id]===2?.24:.39):min(1,m[o+3]+DT/.145)
-    if(depth<=.0019||px<=-12||px>=12||pz<=-7||pz>=7||weight<=0){
+    // The gas remains Eulerian; this is the history of a transported
+    // surface material frame. Do not retire a whole frame at the instant
+    // its centre dries: some of its footprint can still have liquid.
+    const t=8*id
+    const dense=sat((film-.000023)/.0019),compression=max(0,m[o+10])
+    const shelter=dense*(.22+.78*sat(.57*sheet[t+7]+.89*compression+.24*close))
+    const shear=sat(.8*sheet[t+5])
+    const wear=(.23+.94*(1-dense)+.78*shear)*(1-.77*shelter)*(1-.74*wetShare)
+    fatigue[id]=min(3.5,fatigue[id]+DT*wear)
+    const target=fading[id]===2?0:sat((film-.000004)/.000021)
+    const rate=target>m[o+3]?15:(fading[id]===2?7:3.5-1.5*shelter)
+    const weight=target+(m[o+3]-target)/(1+rate*DT)
+    if(px<=-12||px>=12||pz<=-7||pz>=7||weight<=.00012){
      m[o+3]=0;free[--n]=id;live[k]=live[n];retired++;continue
     }
     m[o]=px;m[o+1]=pz;m[o+2]+=.075*(base[id]*(1-.35*close)-r)
@@ -2111,12 +2138,10 @@ function makeRafts(w,obstacles=true){
   const visual=new Float32Array(buffer,offset+binBytes,m.length)
   visual.set(m)
   for(let k=0;k<n;k++){
-   const o=12*live[k]
-   sample(m[o],m[o+1],false)
-   const s=sat((depth-.0019)/.0036)
-   // Keep a live seed interpolable even on a briefly exposed crest.
-   // This floor is below the shader's 0.0001 support cutoff.
-   visual[o+3]*=max(.000001,s*s*(3-2*s))
+   const id=live[k],o=12*id
+   // CPU keeps the raw elapsed age for topology and birth prioritisation.
+   // GPU gets the monotone cumulative rupture exposure in the same word.
+   visual[o+9]=fatigue[id]
   }
   new Float32Array(buffer,offset+binBytes+m.byteLength,sheet.length).set(sheet)
   return {active:n,overflow,blocks,pruned,maxBin,births,retired,splits,mergers,recovered,components,largestComponent}

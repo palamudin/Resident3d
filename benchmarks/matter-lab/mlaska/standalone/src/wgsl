@@ -2046,6 +2046,7 @@ fn filmSample(id:u32,pos:vec2f,px:f32,wet:f32,stock:f32,fresh:f32,metricOffset:v
  let local=vec2f(dot(d,m.xy),dot(d,m.zw));
  let stretch=max(1.,.5*(length(vec2f(m.x+m.w,m.z-m.y))+length(vec2f(m.x-m.w,m.z+m.y))));
  let s=history.x;
+ let fatigue=history.y;
  let squeeze=history.z;
  let churn=response.z;
  let damage=response.y;
@@ -2073,6 +2074,9 @@ fn filmSample(id:u32,pos:vec2f,px:f32,wet:f32,stock:f32,fresh:f32,metricOffset:v
  let wetness=max(fresh,.77*churn);
  let fading=(1.-wetness)*(1.-.76*cohesion);
  let tear=fading*(.46+.54*damage);
+ // Stable material coordinates give every pore its own rupture threshold.
+ // Fresh gas raises the local film budget, not the old pore's lifetime.
+ let age=1.-exp(-.78*max(0.,fatigue));
  let flank=vec2f(mlNoise(st*6.3),mlNoise(st*5.6+18.))-.5;
  let fray=vec2f(mlNoise(st*24.7+flank),mlNoise(st*29.9-17.))-.5;
  let u=st+.077*flank+.012*fray;
@@ -2103,6 +2107,10 @@ fn filmSample(id:u32,pos:vec2f,px:f32,wet:f32,stock:f32,fresh:f32,metricOffset:v
  let remnant=.19*stock+.17*maturity+.09*joinery+.29*islands-path-.115*neck-.039;
  let reserve=ebbWall(max(max(sheet,remnant),max(thread,cable)),
      clump,tissue,weak,damage,squeeze,ebb);
+ let residence=sat(.24+.38*tissue+.26*weak+.17*pool);
+ let packing=sat(smoothstep(.10,.52,stock)*(.34+.36*cohesion+.41*sat(squeeze)));
+ let rupture=smoothstep(residence*.68,residence+.30,age);
+ let protectedReserve=reserve-(.035+.23*rupture)*age*(1.-.73*packing)*(1.-.83*wetness);
  let density=.57+.25*pool+.28*(mottling-.5)+.11*wetness+.127*clump+.12*flank.y;
  // Use Matter Lab's round wet caps and adjoining drained borders only
  // at bubble scale. Larger voids come from the wounded sheet above.
@@ -2120,7 +2128,7 @@ fn filmSample(id:u32,pos:vec2f,px:f32,wet:f32,stock:f32,fresh:f32,metricOffset:v
    let normal=bubble.v*(1.21+.51*fresh)+axis*.52*rim;
    cap=vec4f(edge,bubble.seed,dot(polar,normal),dot(polar,vec2f(normal.y,-normal.x)));
  }
- return FilmSample(vec4f(reserve,density,mottling,stretch),cap);
+ return FilmSample(vec4f(protectedReserve,density,mottling,stretch),cap);
 }
 // Join the node supports as one implicit sheet. All positive supports
 // at this position belong to the same connected component. Reconstruct
@@ -2139,8 +2147,8 @@ fn bankSample(id:u32,pos:vec2f,arc:vec2f,t:f32,px:f32,wet:f32,stock:f32,fresh:f3
  return FilmSample(mix(lower.field,upper.field,t),mix(lower.cap,upper.cap,t));
 }
 fn raftSurface(pos:vec2f,uv:vec2f,arcMix:f32,px:f32,wet:f32,drained:f32,eye:vec3f,offset:vec2f,shearPx:f32,ebb:vec4f)->vec4f{
- if(wet+drained<.004){return vec4f(0.);}
- let mean=sat(wet*.48+drained*.258);
+ if(wet+drained<.0001){return vec4f(0.);}
+ let mean=sat(wet*.48+drained*.258)*smoothstep(0.,.012,wet+drained);
  let far=vec4f(mean,.94,0.,.242*drained);
  if(px>=.056){return far;}
  let tile=vec2i(floor((pos+vec2f(12.,7.))*4.));
@@ -2197,7 +2205,7 @@ fn raftSurface(pos:vec2f,uv:vec2f,arcMix:f32,px:f32,wet:f32,drained:f32,eye:vec3
  let variance=max(0.,moment/sum-field.x*field.x);
  let reserve=field.x+(.86+.16*smoothstep(.09,.41,stock))*variance*inverseSqrt(.0144+variance);
  let aa=.031+min(.23,max(px,shearPx)*field.w*14.);
- let mask=smoothstep(-aa,aa,reserve)*smoothstep(.010,mix(.225,.119,smoothstep(.018,.093,drained)),wet+drained)*smoothstep(0.,.19,support);
+ let mask=smoothstep(-aa,aa,reserve)*smoothstep(.010,mix(.225,.119,smoothstep(.018,.093,drained)),wet+drained)*smoothstep(0.,.29,support);
  let size=beadPx*222.;
  var shell=0.;
  var milk=field.y;
