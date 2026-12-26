@@ -2,6 +2,29 @@
 
 ## Crash Roulette
 
+### R28 grouped wakes
+
+The controller runs seven bots in a fixed race. The warm-up ends at simulation tick 360, following a 1.5 second grid countdown. Each comparison uses the first draw of a shared tick and checks the selected mode, view, car pose hash, release count, release hash and cumulative input within 1e-8 kg. The report skips comparisons across incomplete or resized runs. GPU deltas compare the mean of legs 2 and 3 against the mean of legs 1 and 4. Whole-run CPU and pacing measurements use all frames.
+
+Run from this folder with Node 24. The fixture exercises the game and benchmark with a virtual frame clock and simulated GPU. Use a WebGPU browser to measure hardware.
+
+```sh
+node Tests/bench28.cjs Pikes-Peak-Residen3d-R28.html probe 5
+node Tests/bench28.cjs Pikes-Peak-Residen3d-R28.html probe 5 varied
+node Tests/bench28.cjs Pikes-Peak-Residen3d-R28.html noquery 0
+```
+
+| Validation | Result |
+| --- | --- |
+| Five surfaces, 5 s per leg, fixed draw cadence | 20 legs, 100 shared ticks matched |
+| Five surfaces, 5 s per leg, mixed draw cadence | 20 legs, 50 shared ticks matched |
+| Deep snow, 10 s per leg, mixed draw cadence | 4 legs, 40 shared ticks matched |
+| Timestamp queries disabled | CPU and frame data retained, GPU readings blank |
+| Software WebGPU render checks | Tarmac, gravel, rain and deep snow rendered at 448 × 252 |
+| Rebuild | Both entry points passed the byte-for-byte check |
+
+In **Frames CSV**, compare `wakeInputs28` and `wakeInputHash28` for replay agreement. `wakeCells28` counts active cells for Grouped and independent sources for R27. `wakeBricks28`, `wakeVisible28` and `wakeGridBytes28` describe how much of the grouped field reached the renderer. Check `wakeLost28` and `wakeOverflow28` for capacity pressure. Pass timings cover submitted GPU work. The simulation runs on the CPU and can overlap GPU execution.
+
 ### R15 surface and vehicle effects
 
 The release builds share one game. Only the opening destination differs. Both remain below 10,000,000 bytes.

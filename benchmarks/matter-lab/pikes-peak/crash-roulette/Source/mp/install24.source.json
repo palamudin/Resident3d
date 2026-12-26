@@ -1,0 +1,252 @@
+[
+ [
+  949,
+  "</style></head>\n",
+  "</style><style>\n#wetLab{--blue:#81dcee;position:absolute;top:var(--top);left:var(--pad);z-index:1;width:246px;padding:10px 13px 11px;color:#f5f8fa;background:linear-gradient(125deg,#0b1824ee,#111a24da);border:1px solid #e7f6ff29;border-top:2px solid var(--blue);border-radius:4px;box-shadow:0 9px 30px #04090d38;font-variant-numeric:tabular-nums}\n#waterHead,#wetCaption,.waterGroup,#waterRates{display:flex;align-items:center}\n#waterHead{gap:6px}#waterHead svg{width:18px;height:18px;color:var(--blue)}\n#waterHead b{font:23px/1 Race,Impact,sans-serif;text-transform:uppercase;letter-spacing:.45px}\n#waterHead small{margin-left:auto;color:var(--blue);font-size:12px;letter-spacing:1.1px;text-transform:uppercase}\n#wetLab button{background:#ffffff0a;line-height:1;padding:0 3px;min-width:0;border-radius:3px;border:1px solid #ffffff26;letter-spacing:.1px;font:14px Bar,Arial,sans-serif;flex:1;height:29px;cursor:pointer}\n#wetLab button:hover{border-color:var(--blue)}\n#wetLab button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#051f2d}\n#wetLab #waterFold{border:0;flex:0 0 23px;font:bold 17px/1 Arial;height:22px}\n#wetLab.compact{width:175px}\n.waterGroup{gap:4px;margin-top:10px}\n#waterRates{margin:11px 0 8px;letter-spacing:.3px;color:#dce6ed;font-size:14px}\n#waterRates div{width:50%}#waterRates div+div{border-left:1px solid #ffffff25;padding-left:13px}\n#waterRates b{display:block;font:30px/1.05 Race,Impact,sans-serif;color:white}\n#waterRates span{font-size:11px;color:var(--blue)}\n#waterWheels{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:7px 0 9px;border-block:1px solid #ffffff1e;font:13px Bar,Arial,sans-serif;color:#bdcbd5}\n#waterWheels div{display:flex;justify-content:space-between}\n#waterWheels span{color:white;font:12px/16px monospace}\n#wetCaption{font-size:12px;letter-spacing:.5px;color:#dae6eb;justify-content:space-between;margin:8px 0 4px}\n#wakePlot{width:100%;height:39px;display:block}\n#waterHint{margin-top:9px;color:#bfced6;text-align:center;font-size:12px;letter-spacing:.18px}\n@media(max-width:790px),(max-height:600px){#wetLab{transform-origin:top left;transform:scale(.8);top:8px;left:8px}#waterHint,#wakePlot,#wetCaption{display:none}}\n@media(max-width:480px),(max-height:420px){#wetLab{transform:scale(.72)}#waterWheels{display:none}#waterRates{margin:4px 0}}\n</style>\n\n</head>\n"
+ ],
+ [
+  951,
+  "<body>\n",
+  "<body>\n<aside id=\"wetLab\" hidden aria-label=\"Wet road test\">\n <div id=\"waterHead\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2C9.6 6 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-4.6-8-7-12Z\"/><path d=\"M8.4 14.4a3.8 3.8 0 0 0 3.5 3.4\"/></svg>\n  <b>Wet test</b><small id=\"waterDriver\">Demo</small>\n  <button id=\"waterFold\" title=\"Toggle instruments (K)\" aria-expanded=\"true\" aria-controls=\"waterBody\" aria-label=\"Toggle instruments\">−</button>\n </div>\n <div id=\"waterBody\">\n  <div class=\"waterGroup\" aria-label=\"Water depth\">\n   <button id=\"wet0\" title=\"Variable depth along the route\">Puddles</button>\n   <button id=\"wet1\" title=\"Uniform film\">0.25 mm</button>\n   <button id=\"wet2\" title=\"Uniform standing water\">5 mm</button>\n  </div>\n  <div id=\"waterRates\">\n   <div>Displaced <span>L/s</span><b id=\"waterMoved\">0.00</b></div>\n   <div>Spray <span>L/s</span><b id=\"waterAir\">0.00</b></div>\n  </div>\n  <div id=\"waterWheels\" aria-label=\"Incoming depth at each tyre in millimetres\">\n   <div>FL <span id=\"level0\">—</span></div><div>FR <span id=\"level1\">—</span></div>\n   <div>RL <span id=\"level2\">—</span></div><div>RR <span id=\"level3\">—</span></div>\n  </div>\n  <div id=\"wetCaption\"><span>Wake profile</span><span>0 – 8 mm</span></div>\n  <canvas id=\"wakePlot\" width=\"480\" height=\"86\" aria-label=\"Water depth across the road behind the rear axle. Dashed line shows undisturbed depth.\"></canvas>\n  <div class=\"waterGroup\">\n   <button id=\"waterCam\" title=\"Cycle chase, spray and overhead views\">Chase</button>\n   <button id=\"waterSpeed\" aria-pressed=\"false\" title=\"Toggle quarter speed\">¼ speed</button>\n   <button id=\"waterReset\" title=\"Rerun with fresh water\">Restart</button>\n  </div>\n  <div id=\"waterHint\">WASD to drive · V wheel cam · K hide</div>\n </div>\n</aside>\n\n"
+ ],
+ [
+  2925,
+  "const coating=(()=>{\n",
+  "%%water24.js%%const coating=(()=>{\n"
+ ],
+ [
+  2953,
+  "  const flood=(.63+.73*pocket)*(1-.8*clear);\n",
+  "  const rain=mode===1?roadWater.level(s,x,g,pressure):0;\n  const flood=mode===1?lim(rain/.00165,0,2.45):(.63+.73*pocket)*(1-.8*clear);\n"
+ ],
+ [
+  2955,
+  "  const h=apron*(pr[0]*(wet?.63+.73*pocket:1)-pr[1]*pressure);\n",
+  "  const h=apron*(wet?rain:pr[0]-pr[1]*pressure);\n"
+ ],
+ [
+  2965,
+  "  p.cut+=pr[1]*clear*apron;\n",
+  "  p.cut+=wet?Math.max(0,roadWater.level(s,x,g,0)-rain)*apron:pr[1]*clear*apron;\n"
+ ],
+ [
+  3093,
+  "   if(mode===4&&!g){smear(d,rev,a,b,u,v,ds,rad,drive*1.64,ratio);continue}\n",
+  "   if(mode===1&&!peer){\n    roadWater.sweep(c,w,patch,a,b,u,v,ds,slip,g,d,rev,wetPages,neutral);continue\n   }\n   if(mode===4&&!g){smear(d,rev,a,b,u,v,ds,rad,drive*1.64,ratio);continue}\n"
+ ],
+ [
+  3155,
+  "  const texture=d.createTexture({label:'Weather pressure · 14 road histories',size:[256,4096,14],format:'r8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});\n",
+  "  const texture=d.createTexture({label:'Weather pressure · 14 road histories',size:[256,4096,17],format:'r8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});\n"
+ ],
+ [
+  3159,
+  "  let cursor,source;const changed=new Float64Array(14);\n",
+  "  let setting=-1,cursor,source;const changed=new Float64Array(14);\n"
+ ],
+ [
+  3163,
+  "   frame.set(conditions[id],176);\n",
+  "   frame.set(conditions[id],176);\n   if(setting!==roadWater.profile){\n    setting=roadWater.profile;\n    q.writeTexture({texture,origin:[0,0,16]},new Uint8Array([setting]),{},[1,1])\n   }\n"
+ ],
+ [
+  3178,
+  "     used[b]+=Number(!!rev)-Number(!!versions[at]);\n",
+  "     if(b===2||b===3)q.writeTexture({texture,origin:[0,slot*32,12+b]},page?.flow?.foam??roadWater.zero,{bytesPerRow:256},[256,32]);\n     used[b]+=Number(!!rev)-Number(!!versions[at]);\n"
+ ],
+ [
+  3188,
+  "   bedMemory.clear();const old={banks,wetPages,mode};\n",
+  "   roadWater.clear();bedMemory.clear();const old={banks,wetPages,mode};\n"
+ ],
+ [
+  3201,
+  "   page.bytes.set(bytes,(k&3)*2048);page.rev=++revision;bank.changed=revision;\n",
+  "   if(page.flow)roadWater.free(page);\n   page.bytes.set(bytes,(k&3)*2048);page.rev=++revision;bank.changed=revision;\n"
+ ],
+ [
+  12273,
+  "   const d=x*f[36]+y*f[37]+z*f[38],rx=a.rx,ry=a.ry;\n",
+  "   const stretch=a.mistHeading?1+.62*(1-smooth(.04,.68,a.age)):1;\n   const d=x*f[36]+y*f[37]+z*f[38],rx=a.rx*stretch,ry=a.ry;\n"
+ ],
+ [
+  12303,
+  "   out[n++]=ry;out[n++]=a.rho;out[n++]=a.kind;out[n++]=p[1]-a.base;\n",
+  "   out[n++]=ry;out[n++]=a.rho/(stretch*stretch);out[n++]=a.kind;out[n++]=p[1]-a.base;\n"
+ ],
+ [
+  12306,
+  "   out[n++]=a.v[0];out[n++]=a.v[1];out[n++]=a.v[2];out[n++]=a.lift;\n",
+  "   out[n++]=a.v[0];out[n++]=a.v[1];out[n++]=a.v[2];out[n++]=a.mistHeading||a.lift;\n"
+ ],
+ [
+  12322,
+  "  let jets=0;\n",
+  "  let jets=0,hydro=0;\n"
+ ],
+ [
+  12332,
+  "    const r=1+age*(7+Math.abs(b[j+16])+b[j+17]+b[j+18]+.5*Math.abs(b[j+19]));\n",
+  "    const water=b[j+11]>1.5;\n    const envelope=water?Math.abs(b[j+7])+2*b[j+18]:Math.abs(b[j+16])+b[j+17]+b[j+18];\n    const r=1+age*(7+envelope+.5*Math.abs(b[j+19]));\n"
+ ],
+ [
+  12336,
+  "    const o=front+back+jets++*20;\n    near[o]=x;near[o+1]=y;near[o+2]=z;\n    for(let k=3;k<20;k++)near[o+k]=b[j+k];\n    near[o+13]=age\n",
+  "    const dest=water?far:near,o=water?hydro++*20:front+back+jets++*20;\n    dest[o]=x;dest[o+1]=y;dest[o+2]=z;\n    for(let k=3;k<20;k++)dest[o+k]=b[j+k];\n    if(water)dest[o+11]-=2;\n    dest[o+13]=age\n"
+ ],
+ [
+  12342,
+  "  result.jets=jets;result.debris=result.study?jets*16+result.close*8:result.close*16;\n",
+  "  result.hydro=hydro;\n  if(hydro)near.set(far.subarray(0,hydro*20),front+back+jets*20);\n  jets+=hydro;\n  result.jets=jets;result.debris=result.study?hydro*48+jets*16+result.close*8:result.close*16;\n"
+ ],
+ [
+  12396,
+  "  build('shardsVS','shardsFS',[0,2,9,65,66,69],over)\n",
+  "  build('shardsVS','shardsFS',[0,1,2,9,65,66,68,69],over)\n"
+ ],
+ [
+  12403,
+  "  f[135]=dust.flow;f[139]=+free;\n",
+  "  f[135]=dust.flow;f[136]=data.jets-data.hydro;f[139]=+free;\n"
+ ],
+ [
+  12440,
+  "  for(const a of this.slots){a.wheel=a.record=null;a.seq=a.held=a.heldRight=a.heldFine=0}\n",
+  "  for(const a of this.slots){a.priorWheel=null;a.wheel=a.record=null;a.seq=a.held=a.heldRight=a.heldFine=0}\n"
+ ],
+ [
+  12478,
+  "  if(mode===4&&!(key&1))return sealedLift(x,clear,sealedDepth(s,x));\n",
+  "  if(mode===1)return roadWater.level(s,x,key&1,clear)*(1-smooth(5.45,5.95,Math.abs(x)));\n  if(mode===4&&!(key&1))return sealedLift(x,clear,sealedDepth(s,x));\n"
+ ],
+ [
+  12544,
+  "    if(mat===4){\n",
+  "    const solved=mat===1&&hydraulics&&!old&&(!!water||!!patch||w.airAlong!=null);\n    a.hydro=solved;\n    if(solved){\n     // Road x and wheel right only coincide at zero steer/yaw. Keep the\n     // collector read-only with respect to film, rut and vehicle state.\n     kg=water?.kg||0;\n     a.depth=water?.depth||0;\n     a.half=.5*(kit.width||.22)*trailSpan(patch);\n     bias=.5+.5*(water?.bias||0)*Math.cos(theta);\n     wetBreakup(a,w,ss,sx,theta,t,dt,id,loaded,shear,bias)\n    }else if(mat===4){\n"
+ ],
+ [
+  12575,
+  "    if(mat!==4){\n",
+  "    if(!solved&&mat!==4){\n"
+ ],
+ [
+  12588,
+  "    kg*=lim(1+1.23*a.gust,.38,1.91)*smooth(.22,3,act);\n",
+  "    if(!solved)kg*=lim(1+1.23*a.gust,.38,1.91)*smooth(.22,3,act);\n"
+ ],
+ [
+  12590,
+  "    bias=lim(bias-.29*side/(3+Math.abs(side))+.27*tilt+.48*a.drift,.035,.965);\n    const fine=mat===4?1:lim(AirContacts.fines[mat]*(.3+.65*activity+.4*shear+.14*a.gust));\n    const delay=rim?0:wheel/(wheel+4)*AirContacts.tread[mat];\n    const release=1-Math.exp(-dt*(1.3+wheel/(mat===3?.74:.42)));\n",
+  "    if(solved)bias=lim(bias,.012,.988);\n    else bias=lim(bias-.29*side/(3+Math.abs(side))+.27*tilt+.48*a.drift,.035,.965);\n    // A groove can take a large share of a film but only a small\n    // share of a puddle. Tread fragments release by angular travel.\n    const deep=solved?smooth(.0005,.0045,a.depth):0;\n    const atom=solved?smooth(2,35,.62*advance+.38*wheel+.22*Math.abs(slip)):0;\n    const fine=solved?(.006+atom*(.115-.044*deep))*\n     (1+.64*lerp(a.breakL,a.breakR,bias)):mat===4?1:lim(AirContacts.fines[mat]*(.3+.65*activity+.4*shear+.14*a.gust));\n    const delay=rim?0:solved?wheel/(wheel+1.8)*(.81-.59*deep):wheel/(wheel+4)*AirContacts.tread[mat];\n    const release=solved?1-Math.exp(-dt*(1.1+Math.abs(spin)/.78)):1-Math.exp(-dt*(1.3+wheel/(mat===3?.74:.42)));\n"
+ ],
+ [
+  12608,
+  "AirContacts.depth=[0,.0016,.024,.086,.016,.150,.004];\n",
+  "// The road excites the two tyre shoulders independently. Evolve the\n// envelope at contact, never in the draw loop. Return a signed six-bit\n// sample per edge (0..63 with 31.5 representing the mean).\nfunction wetEdge(s,x,edge,phase,load,slip,bias){\n const large=valnoise(.49*s+.16*x,3.17*x-.071*s)-.5;\n const rough=valnoise(1.29*s-.53*x,6.4*x+.14*s)-.5;\n const tread=Math.sin(phase+edge*1.73);\n const strength=.5+.68*large+.43*rough+.101*tread+\n  .17*(load-1)+.10*slip+.23*edge*(bias-.5);\n return Math.round(63*lim(strength))\n}\nfunction wetBreakup(a,w,s,x,theta,t,dt,slot,loaded,shear,bias){\n const advance=Math.sin(theta)*a.half,across=Math.cos(theta)*a.half;\n const phase=(w.angle||0)+2.39996*slot;\n const L=wetEdge(s+advance,x-across,-1,phase,loaded,shear,bias);\n const R=wetEdge(s-advance,x+across,1,phase,loaded,shear,bias);\n const now=L+64*R;\n const linked=a.priorWheel===w&&t>a.priorTime&&t-a.priorTime<1.5*dt&&\n  Math.abs(s-a.priorS)+Math.abs(x-a.priorX)<2.7;\n const prev=linked?a.tips:now;\n // Whole integers up to 2^24-1 are exactly representable by f32. The\n // GPU reuses the same end values as the start of the next strip.\n a.edges=prev+4096*now;\n a.breakL=(L+(prev&63))/63-1;\n a.breakR=(R+(prev>>6))/63-1;\n a.tips=now;a.priorTime=t;a.priorWheel=w;a.priorS=s;a.priorX=x\n}\n\nAirContacts.depth=[0,.0016,.024,.086,.016,.150,.004];\n"
+ ],
+ [
+  12935,
+  "  const out=(mat===1?.21:mat===2?.155:mat===3?.095:.12)*act;\n  const kick=Math.min(11,(mat===1?.053:mat===2?.098:mat===3?.052:.078)*act+.21*scrub+.12*Math.abs(spin)*radius*carried);\n  const aft=lim(-.56*slip-.045*speed+.08*speed*carried,-16,16);\n",
+  "  const source=this.inlet.slots[id],wetJet=mat===1&&source?.hydro;\n  const pond=wetJet?smooth(.0005,.0045,source.depth):0;\n  const swept=Math.min(62,Math.hypot(speed,side));\n  const out=wetJet?swept*(.143+.239*pond):(mat===1?.21:mat===2?.155:mat===3?.095:.12)*act;\n  const kick=wetJet?Math.min(9,swept*(.041+.086*pond)+carried*.128*Math.min(57,Math.abs(spin)*radius)):Math.min(11,(mat===1?.053:mat===2?.098:mat===3?.052:.078)*act+.21*scrub+.12*Math.abs(spin)*radius*carried);\n  const aft=wetJet?lim(.14*speed-.42*slip*carried,-12,12):lim(-.56*slip-.045*speed+.08*speed*carried,-16,16);\n"
+ ],
+ [
+  12939,
+  "  x-=tx*off+speed*dx/120;z-=tz*off+speed*dz/120;\n",
+  "  if(!wetJet){x-=tx*off+speed*dx/120;z-=tz*off+speed*dz/120;}\n"
+ ],
+ [
+  12949,
+  "   this.jetHead=(this.jetHead+1)%AIR_JETS;\n",
+  "   if(wetJet){\n    // Mark a hydraulic launch in the ring only. Resolve it before upload.\n    b[j+11]+=2;b[j+16]=source.half;b[j+17]=source.edges;\n    x-=tx*off+speed*dx/120-dz*side/120;\n    z-=tz*off+speed*dz/120+dx*side/120;\n    y-=gx*(b[j]-x)+gz*(b[j+2]-z)\n   }\n   this.jetHead=(this.jetHead+1)%AIR_JETS;\n"
+ ],
+ [
+  12952,
+  "  const b=this.burstState;\n",
+  "  this.hydroInlet=wetJet;\n  this.mistHeading=wetJet?8+Math.atan2(dz,dx):0;\n  const b=this.burstState;\n"
+ ],
+ [
+  12954,
+  "   const m=amount*(e?bias:1-bias);\n",
+  "   const aerosol=wetJet?lim(bias+.23*(source.breakR-source.breakL)*4*bias*(1-bias)):bias;\n   const m=amount*(e?aerosol:1-aerosol);\n"
+ ],
+ [
+  12959,
+  "   const lateral=(shoulder*out-.44*side)*(1+fan*b[j+2])+.4*b[j];\n   const up=Math.max(.02,kick*(1+fan*b[j+1]));\n   const across=.104*shoulder;\n",
+  "   const crest=wetJet?(e?source.breakR:source.breakL):0;\n   const lateral=(shoulder*out*(1+.22*crest)-.44*side)*(1+fan*b[j+2])+.4*b[j];\n   const up=Math.max(.02,kick*(1+.43*crest)*(1+fan*b[j+1]));\n   const across=(wetJet?source.half:.104)*shoulder;\n"
+ ],
+ [
+  12986,
+  "  this.air.push(a)\n",
+  "  a.mistHeading=mat===1?this.mistHeading:0;\n  if(mat===1&&this.hydroInlet){\n   a.rx=a.width=.39+.09*s;a.ry=.146;\n   a.rho=Math.min(14,.37*m*airUnit[1]/(.95744*a.rx*a.rx*a.ry))\n  }\n  this.air.push(a)\n"
+ ],
+ [
+  13009,
+  "  if(u>.5){b.slot=a.slot;b.row=a.row}\n",
+  "  if(u>.5){b.slot=a.slot;b.row=a.row;b.mistHeading=a.mistHeading}\n"
+ ],
+ [
+  13055,
+  "   a.ry=r*(.51+.22*a.rise+.14*a.seed+.10*a.lift)*(m===1?.84:1);\n",
+  "   a.ry=r*(.51+.22*a.rise+.14*a.seed+.10*a.lift)*(m===1?.61:1);\n"
+ ],
+ [
+  13058,
+  "   const depth=a.m*airUnit[m]*(m===0?1.36:m===3?1.42:m===4?.76:1);\n",
+  "   const depth=a.m*airUnit[m]*(m===1?.62:m===0?1.36:m===3?1.42:m===4?.76:1);\n"
+ ],
+ [
+  17121,
+  "// An explicit race request takes priority over a bookmarked demo URL.\n",
+  " const wetTest=(!params.size&&!location.hash||params.has('wettest'))&&!['bench','inspect','roulette','room','menu','promo'].some(k=>params.has(k))&&!location.hash;\n if(wetTest){\n  for(const [key,v] of Object.entries({free:'',weather:'Rain',s:'400',light:'2',wake:'2',dust:'2'}))\n   if(!params.has(key))params.set(key,v);\n  if(!params.has('manual'))params.set('demo','');\n  roadWater.setProfile(({film:1,flood:2})[params.get('water')]||0)\n }\n// An explicit race request takes priority over a bookmarked demo URL.\n"
+ ],
+ [
+  17669,
+  " function mark(){coating.mark(car,gravel)}\n",
+  " function mark(){coating.mark(car,gravel,true)}\n"
+ ],
+ [
+  19735,
+  " function titleScreen(){\n",
+  " function titleScreen(){\n  if(wetTest&&roadWater.profile){\n   roadWater.setProfile(0);\n   if(coating.mode===1){coating.clear(false);coating.clear(true)}\n   for(let k=0;k<3;k++)$('wet'+k).setAttribute('aria-pressed',k===0)\n  }\n"
+ ],
+ [
+  19941,
+  "   if(n<5||n===7)returnView=n;\n",
+  "   if(wetTest)waterView=0;\n   if(n<5||n===7)returnView=n;\n"
+ ],
+ [
+  20376,
+  "   demo(false,true);car.reset(s,dir);settleRoad();started=false;finished=false;renderer.dust.clear();\n",
+  "   roadWater.clear();demo(false,true);car.reset(s,dir);settleRoad();started=false;finished=false;renderer.dust.clear();\n"
+ ],
+ [
+  20607,
+  "   }\n   if(!e.ctrlKey&&!cam.drone&&e.code==='KeyJ'&&!e.isComposing&&!e.target?.isContentEditable&&!e.target?.matches?.('input,textarea,select')){\n",
+  "   }\n   if(!e.ctrlKey&&e.code==='KeyK'&&labEnabled()){\n    e.preventDefault();if(!e.repeat)$('waterFold').click();return\n   }\n   if(!e.ctrlKey&&!cam.drone&&e.code==='KeyJ'&&!e.isComposing&&!e.target?.isContentEditable&&!e.target?.matches?.('input,textarea,select')){\n"
+ ],
+ [
+  20898,
+  " function frame(now){\n",
+  "%%wetlab24.js%% function frame(now){\n"
+ ],
+ [
+  20902,
+  "   const delta=last?lim((now-last)*.001,0,.25):0;last=now;if(delta>.095)motionView.clear();\n",
+  "   const delta=last?lim((now-last)*.001,0,.25)*(waterSlow&&labEnabled()?.25:1):0;last=now;if(delta>.095)motionView.clear();\n"
+ ],
+ [
+  20936,
+  "     rr.probe?.mark('tick');\n",
+  "     rr.probe?.mark('tick');\n     roadWater.remote=race.active&&!rr.active;\n"
+ ],
+ [
+  20949,
+  "   race.show(now,delta);\n",
+  "   if(wetTest)showWater(now);\n   race.show(now,delta);\n"
+ ],
+ [
+  20971,
+  "    if(row?.probe)[model,lens]=rigLab.lens(model,lens);\n",
+  "    if(wetTest&&waterView)lens=waterLens(lens,model);\n    if(row?.probe)[model,lens]=rigLab.lens(model,lens);\n"
+ ]
+]

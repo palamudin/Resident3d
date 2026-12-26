@@ -1,8 +1,8 @@
 # Pikes Peak · Residen3d
 
-## Crash Roulette · R15
+## Crash Roulette · R28
 
-**Start here**. Open **Pikes-Peak-Residen3d-R15.html** at the top of the extracted kit. The first panel offers **Race** and **Watch race**. Press **Back** for the main menu. The loading screen and race panel both show **R15**. Either HTML works by itself and can be renamed for hosting.
+Open **Pikes-Peak-Residen3d-R28.html** for **Race**, **Watch race** or **Benchmark / Tune your rig**. You can rename the single HTML for hosting. Use HTTPS for WebGPU. Press **Back** for the main menu.
 
 The regular **Pikes-Peak-Residen3d.html** opens the full title screen. The same race chooser is available from Home, Multiplayer and the Pause footer. The files differ only in where they start. The older Surface 06 HTML under Source is an assembly input.
 
@@ -12,6 +12,18 @@ If your host rewrites query strings, use `#roulette=watch` or `#roulette=race` a
 Open **Crash Roulette** from the title screen. Leave the room empty and choose **Watch race** to record seven bots with no HUD. For a direct start append `?roulette=watch` to the HTML URL. Press **M** if the browser is waiting for interaction before enabling audio. The heats repeat automatically with a new grid order and pickup timing. Keep the tab visible for recording.
 
 Choose **Race** to drive against six bots. The direct start for this is `?roulette=race`. Use `?roulette` to open the mode menu. The first course is an uphill sprint from 688 m to 1,950 m. The starting order rotates between heats. Crossing the line locks your time and place, releases the controls and hands the camera to the director. Your car coasts, then brakes where it is pointing. Even a stopped finisher can take a hit and cause a pileup. All cars stay in play through the results until the grid resets. The rest of the field gets up to 50 seconds to finish, followed by six seconds of results.
+
+### R28 grouped wakes
+
+Grouped wakes are the WebGPU default for solo driving, racing and spectating. Passing cars disturb the same field of suspended material. The wake keeps moving and fading after the tyres leave the road. Individual stones and large droplets still follow their own paths.
+
+For the seven-car test, choose **Benchmark / Tune your rig → Wake A/B · R27 vs Grouped** or append `?roulette=bench&test=wake28` to the game URL. Choose one surface or **All five**, set **5 seconds** or **10 seconds** per run and select **Run benchmark**. Keep the tab visible at one size. Open **Scaling** to see matched results. Export **Summary CSV** and **Frames CSV** to inspect individual runs and spikes.
+
+Each surface runs R27, Grouped, Grouped, then R27. Each leg has 4.5 seconds of warm-up, followed by chase, side and in-wake views on a fixed schedule. A 5-second sweep takes 38 seconds of simulation per surface plus setup and readback. The clock follows simulation time, so wall time can vary. The comparison changes only wake transport and drawing. It uses this build's track, cars, physics and vegetation throughout.
+
+The table compares GPU times only for ticks present in all four runs, with matching camera, pose and release histories. Negative deltas favour Grouped. A dash means no measurement. Without timestamp queries you still get CPU cost, frame pacing and field counts. To use the previous wake in normal play, add `?wake28=r27`. The Lite renderer retains its existing effects.
+
+[Validation and test commands](RESULTS.md) · [Archived R15 standalone](Pikes-Peak-Residen3d-R15.html)
 
 ### R15 surface and kit changes
 

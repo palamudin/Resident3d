@@ -1,0 +1,41 @@
+<section id="rpPanel" class="rrBackdrop" hidden role="dialog" aria-modal="true" aria-label="Crash Roulette benchmark">
+ <div class="rrSheet rpShell">
+  <header><span><svg viewBox="0 0 64 36" width="39" height="25"><use href="#mount"/></svg> Crash Roulette &nbsp; / &nbsp; Performance</span><button id="rpExit">Back &nbsp; Esc</button></header>
+  <div id="rpConfig">
+   <h1>Tune your <i>rig</i></h1>
+   <p id="rpDevice"></p>
+   <div class="rpGrid">
+    <div>
+     <h3>01 &nbsp; / &nbsp; Workload</h3>
+     <label>Test<select id="rpPlan"><option>Six surfaces · 30 seconds</option><option>Tune your rig · feature sweep</option><option>Contact Bed · A/B</option><option>Race · one full heat</option><option>Race · first 30 seconds</option><option>Timing overhead · Off / Standard / Detailed</option></select></label>
+     <div id="rpAuto" hidden>
+      <label>Feature group<select id="rpGroup"><option>All features</option><option>Render scale and AA</option><option>Road and Contact Bed</option><option>Forest and grass</option><option>Lighting and shadows</option><option>Weather and dust</option><option>Cars, cameras and CPU</option><option>One feature</option></select></label>
+      <label id="rpSingle" hidden>Feature<select id="rpFeature"></select></label>
+      <div class="rpPair"><label>Steps<select id="rpSteps"><option>Every level</option><option>Min and max</option></select></label><label>Per level<select id="rpTime"><option>5 seconds</option><option>10 seconds</option></select></label></div>
+      <label>Repeat<select id="rpRepeat"><option>Once</option><option>Twice · reverse order</option><option>Three times</option></select></label>
+     </div>
+     <div id="rpCameraBox"><label>Camera<select id="rpCam"><option>Chase · car 218</option><option>Director</option><option>Bumper</option><option>Cockpit</option><option>Wheel</option></select></label></div>
+     <p id="rpAbout"></p>
+    </div>
+    <div>
+     <h3>02 &nbsp; / &nbsp; Measurement</h3>
+     <label>GPU timing<select id="rpDetail"><option>Detailed · separate scene draws</option><option>Standard · original render passes</option><option>Off · frame pacing and CPU</option></select></label>
+     <div class="rpPair"><label>Graphics<select id="rpPreset"><option>Current</option><option>Low</option><option>07</option><option>High</option><option>Ultra</option><option>Apex</option></select></label>
+     <label>Render scale<select id="rpScale"><option>Current</option><option>67%</option><option>83%</option><option>100%</option><option>125%</option><option>150%</option><option>175%</option><option>200%</option></select></label></div>
+     <label>Frame budget<select id="rpTarget"><option>120 Hz</option><option>60 Hz</option><option>90 Hz</option><option>117 Hz</option><option>144 Hz</option><option>165 Hz</option><option>240 Hz</option><option>360 Hz</option><option>480 Hz</option><option>500 Hz</option><option>540 Hz</option></select></label>
+     <p id="rpMethod"></p>
+     <p class="rpHint">To record a race you’re already in, press F8. Press it again to stop. Open the results from the race pause menu.</p>
+    </div>
+   </div>
+   <footer><div><strong id="rpEstimate"></strong><p id="rpCaution"></p></div><button id="rpHistory" hidden>Last results</button><button id="rpStart" class="rpHot">Run benchmark</button></footer>
+  </div>
+  <div id="rpResult" hidden>
+   <div class="rpTitle"><h1>Run <i>report</i></h1><div id="rpTools"><button id="rpStats">Summary CSV</button><button id="rpCSV">Frames CSV</button><button id="rpJSON">Report JSON</button><button id="rpNew" class="rpHot">New test</button></div></div>
+   <p id="rpSummary"></p>
+   <nav id="rpTabs"><button id="rpT0">Scaling</button><button id="rpT1">Frame times</button><button id="rpT2">GPU passes</button><button id="rpT3">CPU work</button><button id="rpT4">Surfaces</button><button id="rpT5">Spikes</button></nav>
+   <div id="rpPicker"><label>Run<select id="rpPick"></select></label><span id="rpRead"></span></div>
+   <div id="rpBody"></div>
+  </div>
+ </div>
+</section>
+<div id="rpMeter" hidden><div><strong id="rpLine"></strong><span id="rpCount"></span></div><div id="rpTrack"><div id="rpBar"></div></div><div><small id="rpLive"></small><button id="rpCancel">Stop &nbsp; F8</button></div></div>

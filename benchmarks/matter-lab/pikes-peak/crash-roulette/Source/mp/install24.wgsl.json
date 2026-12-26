@@ -1,0 +1,107 @@
+[
+ [
+  734,
+  "fn sealedPool(x:f32,s:f32)->f32{\n",
+  "// The same metres, integer hash, and catchment as roadWater.rest. Layer 16\n// supplies the controlled depth setting without adding a sampled binding.\nfn rainRest(x:f32,s:f32,g:f32)->f32{\n let test=round(255.*textureLoad(roadSkin,vec2i(0),16,0).r);\n if(test>.5){return select(.25,5.,test>1.5);}\n let basin=.62*sealedNoise(vec2f(.68*x+.076*s,.31*s-.24*x))+\n  .28*sealedNoise(vec2f(1.73*x-.13*s,.83*s+.19*x))+.10*sealedNoise(vec2f(.35*x,.074*s));\n let verge=smoothstep(3.4,5.3,abs(x));\n let puddle=smoothstep(.48,.74,basin+.074*verge);\n return select(1.,.72,g>.5)*(.22+.42*basin+4.95*puddle*puddle+.37*verge);\n}\nfn rainHeight(b:f32,t:f32)->f32{\n return b-max(0.,t)*(b-.054)+max(0.,-t)*12.7;\n}\nfn rainBubbles(x:f32,s:f32)->f32{\n let uv=vec2f(128.5+20.*clamp(x,-6.2,6.2),s*12.+.5)/vec2f(256.,4096.);\n return textureSampleLevel(roadSkin,sm,uv,14+(pressureLayer&1),0.).r*(1.-smoothstep(141.,164.,abs(s-C.extra.x)));\n}\n\nfn sealedPool(x:f32,s:f32)->f32{\n"
+ ],
+ [
+  908,
+  " let cut=skinSample(x,s);\n",
+  " let cut=skinSample(x,s);\n if(wx.x==1.){return .001*edgeWeight(x)*rainHeight(rainRest(x,s,g),cut);}\n"
+ ],
+ [
+  3479,
+  "  var silt=vec4f(0.);var filmBreak=0.;var glazeEdge=0.;\n",
+  "  var silt=vec4f(0.);var filmBreak=0.;var glazeEdge=0.;\n  var filmRipple=vec3f(0.);var froth=0.;var freeWater=0.;\n"
+ ],
+ [
+  3528,
+  "    if(abs(wetTrace)>.0001){\n",
+  "    if(ice&&abs(wetTrace)>.0001){\n"
+ ],
+ [
+  3646,
+  "    let hollow=.58*marbling+.38*noise(plane*.93)+.19*noise(plane*2.8);\n    let depth=hollow-.618-.38*max(stroke,0.)-.31*(sediment.x-.52)-.11*gritFX.x;\n    let aa=.016+.14*(1.-resolve);\n    wetCover=smoothstep(-aa,aa,depth);\n",
+  "    let bed=rainRest(acrossRoad,station,g);\n    let trail=skinSample(acrossRoad,station);\n    let h=rainHeight(bed,trail);\n    let edgeAA=.24+.36*smoothstep(.012,.14,roadSpan);\n    let cracks=.46*(sediment.x-.52)+.083*gritFX.x+.101*(noise(plane*5.6)-.5);\n    wetCover=smoothstep(.69-edgeAA,.69+edgeAA,h-cracks);\n    filmBreak=sat(trail);\n    freeWater=smoothstep(.16,1.32,h-cracks);\n    // Sample the actual raised shoulders and returning capillary/gravity\n    // wake on both sides of the contact. No screen-space motion or replay.\n    if(dist<39.){\n     let dx0=rainHeight(bed,skinSample(acrossRoad-.032,station));\n     let dx1=rainHeight(bed,skinSample(acrossRoad+.032,station));\n     let dz0=rainHeight(bed,skinSample(acrossRoad,station-.046));\n     let dz1=rainHeight(bed,skinSample(acrossRoad,station+.046));\n     let slope=vec2f((dx1-dx0)/64.,(dz1-dz0)/92.);\n     let bubbles=rainBubbles(acrossRoad,station);\n     let fade=(1.-smoothstep(23.,39.,dist))*(1.-smoothstep(.04,.18,roadSpan));\n     if(bubbles>.001||dot(slope,slope)>.0000001){\n      let fine=1.-smoothstep(.002,.029,roadSpan);\n      // Anchor erosion to the route, including when the renderer rebases\n      // its local road strip. The advected bubble field supplies all foam.\n      let uv0=vec2f(acrossRoad,station);\n      let eddy=sealedNoise(uv0*vec2f(8.3,4.1)+vec2f(9.4,2.6));\n      let warp=.013*(eddy-.5)+.006*trail;\n      let wakeUV=uv0+vec2f(warp,.64*warp);\n      let patchiness=sealedNoise(wakeUV*vec2f(15.3,8.7)+vec2f(5.1,17.2));\n      let knots=mix(.5,sealedNoise(wakeUV*36.),fine);\n      let grains0=mix(.52,sealedNoise(wakeUV*88.),1.-smoothstep(.001,.01,roadSpan));\n      let skin=sat(.62*bubbles+.43*(knots-.5)+.38*(grains0-.5)\n       +.52*(patchiness-.5)+.35*(eddy-.5));\n      let torn=smoothstep(.17,.72,skin);\n      froth=fade*min(1.,bubbles*3.8)*(.084*bubbles+.55*torn)*smoothstep(.15,.86,h);\n      let agitation=(vec2f(knots,grains0)-.5)*bubbles*.24;\n      let tilt=fade*(1.37*slope+agitation)*smoothstep(.12,.55,h);\n      filmRipple=-axis*tilt.x-tangent*tilt.y;\n     }\n    }\n"
+ ],
+ [
+  3668,
+  "   water*=1.-.75*filmBreak;\n   pooled*=1.-.93*filmBreak;\n",
+  "   water=top*zone.wx.z*(.54+.46*freeWater)*(1.-.54*filmBreak);\n   pooled=freeWater*water;\n   stroke=filmBreak;\n"
+ ],
+ [
+  3685,
+  "   base=mix(base,sedimentTint,cover);\n",
+  "   // Clear water preserves aggregate and lane paint below a few mm.\n   if(mud){base=mix(base,sedimentTint,cover);}\n   else{base*=mix(vec3f(1.),vec3f(.90,.96,1.),cover);}\n"
+ ],
+ [
+  3695,
+  "   n=normalize(brushed+vec3f(drops.x,0.,drops.y)*.092*water);\n",
+  "   let damping=select(1.,.13+.87*freeWater,driving&&zone.wx.x==1.);\n   n=normalize(brushed+filmRipple+vec3f(drops.x,0.,drops.y)*.092*water*damping);\n"
+ ],
+ [
+  3697,
+  "   let fres=.028+.73*pow(1.-sat(dot(-ray,n)),5.);\n",
+  "   let rainFilm=driving&&zone.wx.x==1.;\n   let grazing=1.-sat(dot(-ray,n));\n   let fres=select(.028+.73*pow(grazing,5.),.032+.90*pow(grazing,4.),rainFilm);\n"
+ ],
+ [
+  3711,
+  "   base*=1.-water*(.28+.14*pooled);\n",
+  "   if(rainFilm){\n    // Sky access is low along the forested road. Keep a broad, dim\n    // overcast lobe, modulated by the actual wave gradient.\n    let skyWeight=smoothstep(-.16,.38,skyRay.y);\n    let lip=length(filmRipple);\n    mirror+=vec3f(.089,.114,.144)*(.38+.62*skyWeight)+\n     vec3f(.22,.26,.31)*smoothstep(.008,.117,lip);\n   }\n   base*=1.-water*(.28+.14*pooled);\n"
+ ],
+ [
+  3715,
+  "   if(!minerals){base+=reflected*.55;}\n",
+  "   if(froth>0.){\n    base=mix(base,vec3f(.62,.70,.73),froth);\n    reflected=reflected*(1.-.79*froth)+froth*(.043*cloud+.085*vis*C.beam.rgb);\n   }\n   if(!minerals){base+=reflected*.55;}\n"
+ ],
+ [
+  6462,
+  "@vertex fn fieldVS(@builtin(vertex_index) v:u32,@builtin(instance_index) i:u32)->FieldOut{\n",
+  "fn sweptMist(p:vec3f,n:vec2f)->vec3f{\n return p+vec3f(n.x,0.,n.y)*dot(n,p.xz);\n}\n@vertex fn fieldVS(@builtin(vertex_index) v:u32,@builtin(instance_index) i:u32)->FieldOut{\n"
+ ],
+ [
+  6470,
+  " let jet=select(0.,1.,a.shape.z==1.);\n",
+  " var squeeze=vec2f(0.);\n if(study&&a.shape.z==1.&&a.motion.w>4.){\n  let angle=a.motion.w-8.;\n  squeeze=vec2f(-sin(angle),cos(angle))*sqrt(.62*(1.-smoothstep(.04,.68,a.life.y)));\n }\n"
+ ],
+ [
+  6472,
+  " return FieldOut(plateClip(uv),uv,vec4f(a.o.xyz*inv,a.shape.y),vec4f(inv,a.life.z),vec4f(lit,select(smoke,mediumTint(a.shape.z),study),jet,a.life.x));\n",
+  " return FieldOut(plateClip(uv),uv,vec4f(sweptMist(a.o.xyz*inv,squeeze),a.shape.y*(1.+dot(squeeze,squeeze))),vec4f(inv,a.life.z),vec4f(lit,select(smoke,mediumTint(a.shape.z),study),squeeze));\n"
+ ],
+ [
+  6486,
+  " let dr=ray*v.scales.xyz;\n",
+  " let dr=sweptMist(ray*v.scales.xyz,v.tint.zw);\n"
+ ],
+ [
+  6535,
+  " let normal=crossSection*v.scales.xyz;\n",
+  " let normal=sweptMist(crossSection,v.tint.zw)*v.scales.xyz;\n"
+ ],
+ [
+  6640,
+  " @location(2) @interpolate(flat) size:vec2f,\n",
+  " @location(2) @interpolate(flat) size:vec2f,\n @location(3) liquid:vec4f,\n"
+ ],
+ [
+  6714,
+  "// No particle readback. All positions and directions remain world-anchored.\n",
+  "// No particle readback. All positions and directions remain world-anchored.\n%%liquid24.wgsl%%"
+ ],
+ [
+  6718,
+  " let flying=i>=grains;\n",
+  " let start=grains+u32(C.wakeHi.x)*16u;\n if(i>=start){\n  let jet=knots[u32(C.wakeLo.y)+u32(C.wakeHi.x)+((i-start)>>6u)];\n  return liquidVS(jet,v,(i-start)&63u);\n }\n let flying=i>=grains;\n"
+ ],
+ [
+  6776,
+  "  sheet=id<2u||mat==4.;\n",
+  "  sheet=(id<2u&&!water)||mat==4.;\n"
+ ],
+ [
+  6808,
+  "@fragment fn shardsFS(v:FineOut)->@location(0) vec4f{\n",
+  "@fragment fn shardsFS(v:FineOut)->@location(0) vec4f{\n if(v.size.y<0.){return liquidFilm(v);}\n"
+ ]
+]

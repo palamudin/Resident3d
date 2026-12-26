@@ -65,6 +65,40 @@ from mp import matchups,aero,livery
 s=livery.apply(aero.apply(matchups.apply(s)))
 from mp import roadfx,kitfx,fronts
 s=fronts.apply(kitfx.apply(roadfx.apply(s)))
+from mp import bedphysics,bedrender,rig,pack16
+s=pack16.apply(rig.apply(bedrender.apply(bedphysics.apply(s))))
+from mp import field,wakebench
+s=field.apply(wakebench.apply(s))
+from mp import airgame,airbench
+s=airgame.apply(airbench.apply(s))
+from mp import weather,roadbank
+s=weather.apply(roadbank.apply(s))
+from mp import skylight
+s=skylight.apply(s)
+from mp import roadstore,roadbench
+s=roadstore.apply(roadbench.apply(s))
+from mp import strips21,grass21,bench21,resident21
+s=resident21.apply(bench21.apply(grass21.apply(strips21.apply(s))))
+from mp import blade21
+s=blade21.apply(s)
+from mp import order22,road22,bench22
+s=bench22.apply(road22.apply(order22.apply(s)))
+from mp import waves22,stamps22,drivers22,link22,localbed22
+s=link22.apply(drivers22.apply(stamps22.apply(waves22.apply(s))))
+s=localbed22.apply(s)
+from mp import underlay23,ownership23,bench23
+s=bench23.apply(ownership23.apply(underlay23.apply(s)))
+from mp import port24,optimize24,settled24,shading24,lab24,bench24
+s=bench24.apply(lab24.apply(shading24.apply(settled24.apply(optimize24.apply(port24.apply(s))))))
+from mp import water25,blades25,soil25,bench25
+s=bench25.apply(soil25.apply(blades25.apply(water25.apply(s))))
+from mp import grass26,road26,guard26,bench26
+s=bench26.apply(guard26.apply(road26.apply(grass26.apply(s))))
+from mp import grass27,shade27,space27,bench27
+s=bench27.apply(space27.apply(shade27.apply(grass27.apply(s))))
+from mp import bench28,group28
+s=group28.apply(bench28.apply(s))
+patch(' / &nbsp; R22<',' / &nbsp; R28<',2)
 assert len(s.encode())+4<10_000_000
 out=P('mp/Pikes-Peak-Residen3d.html')
 out.write_text(s)
@@ -72,4 +106,4 @@ P('mp/debug.js').write_text(s.split('<script>')[1].split('</script>')[0])
 print(len(s.encode()),len(s[s.index('// PEAK WORLD BEGIN'):s.index('// PEAK WORLD END')]))
 # Direct edition has a fixed default. No server, redirect or URL suffix is required.
 assert s.count("const rrLanding='home';")==1
-P('mp/Pikes-Peak-Residen3d-R15.html').write_text(s.replace("const rrLanding='home';","const rrLanding='roulette';"))
+P('mp/Pikes-Peak-Residen3d-R28.html').write_text(s.replace("const rrLanding='home';","const rrLanding='roulette';"))

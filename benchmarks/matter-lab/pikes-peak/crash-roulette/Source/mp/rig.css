@@ -1,0 +1,36 @@
+#rpPanel{z-index:115;padding:3vh 3vw;box-sizing:border-box;overscroll-behavior:contain}
+.rpShell{width:min(1120px,100%);padding:clamp(14px,2.6vw,38px);box-sizing:border-box}
+.rpShell header{margin-bottom:17px}.rpShell h1{font-size:clamp(38px,4.3vw,60px);margin-bottom:3px}.rpShell h1 i{display:inline}
+.rpShell .rpGrid{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:22px 0}.rpGrid h3{margin:0 0 15px;color:#ff8653;font-size:15px}
+.rpShell label{font:14px Bar,sans-serif;letter-spacing:.08em;color:#bbcedd;margin:11px 0}
+.rpShell select{margin:4px 0 0;width:100%;color:white;text-transform:none;letter-spacing:0;font:17px Bar,sans-serif;background:#0b1824;border:1px solid #405363;border-radius:3px;padding:8px}
+.rpPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rpPair label{margin:0}
+.rpShell p{font-size:15px;line-height:1.37}.rpShell .rpHint{border-left:2px solid #65c9da;padding-left:12px;margin-top:16px}
+.rpShell footer,.rpTitle,#rpTools,#rpPicker{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rpShell footer{border-top:1px solid #7897ac55;padding-top:15px}.rpShell footer>div{flex:1;min-width:205px}
+.rpShell button.rpHot{font:21px Race,sans-serif;text-transform:uppercase;background:#e74e1d;padding:10px 19px}
+.rpShell button.rpHot:hover{background:#ff682c}.rpShell button:disabled{opacity:.55;cursor:default}
+#rpTabs{display:flex;gap:3px;flex-wrap:wrap;margin-top:18px;border-bottom:1px solid #7897ac66}
+#rpTabs button{border:none;border-bottom:3px solid transparent;background:transparent;color:#aec7d6;border-radius:0;padding:8px 12px}
+#rpTabs button[aria-pressed=true],#rpTabs button:hover{border-color:#ff692e;color:white;background:#ffffff0c}
+#rpPicker label{display:flex;align-items:center;gap:12px}#rpPick{margin:0;width:auto;max-width:min(75vw,450px)}
+#rpRead,.rpFine{font:14px Bar,sans-serif;color:#a8c3d4}
+.rpKP{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:3px;margin:13px 0}
+.rpKP div{border-top:2px solid #5cbdcb;background:#172836;padding:10px 12px}
+.rpKP small,#rpMeter small{display:block;color:#c0d3de;font:14px Bar,sans-serif}
+.rpKP strong{display:block;font:30px Race,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.rpScroll{overflow:auto;max-height:48vh;margin:13px auto 8px}
+.rpShell table{border-collapse:collapse;width:100%;font:13px/1.32 ui-monospace,monospace;color:#e2eff7}
+.rpShell :is(th,td){white-space:nowrap;padding:7px 10px;text-align:right;border-bottom:1px solid #7592a927}
+.rpShell :is(th,td):first-child{text-align:left;font:16px Bar,sans-serif}
+.rpShell th{font:14px Bar,sans-serif;color:#b5d5e4;position:sticky;top:0;background:#203443;z-index:1}
+.rpShell tr:hover{background:#ffffff09}.rpGood{color:#75dcd2}.rpWarn{color:#ff956b}
+.rpShell tbody button{border:none;background:none;color:#84dae5;padding:0;text-align:left;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+#rpBody svg{width:100%;height:116px;margin:3px auto;display:block;background:#11212f}
+#rpMeter{position:fixed;left:50%;transform:translateX(-50%);bottom:3vh;width:min(525px,92vw);background:#08121eee;color:white;z-index:100;padding:11px 16px;border-left:3px solid #ff662d;box-sizing:border-box;pointer-events:none;font:16px Bar,sans-serif}
+#rpMeter>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#rpTrack{height:3px;margin:7px 0;background:#334754}#rpBar{height:100%;background:#68d6dc}
+#rpMeter button{pointer-events:auto;background:none;border:none;color:#ff986b;font:14px Bar,sans-serif;cursor:pointer;padding:0}
+#rrProfileOpen,#rpFromBench,#rpF8,#rpReview{width:100%;margin:0 0 10px;color:#9ae3e9;text-align:left;padding:11px 15px;font:17px Bar,sans-serif;border:1px solid #5b829888;background:#132634;cursor:pointer}
+#rrProfileOpen:hover,#rpFromBench:hover,#rpF8:hover,#rpReview:hover{background:#25455b;color:#fff}
+@media(max-width:670px){.rpShell .rpGrid{grid-template-columns:1fr;gap:22px}.rpShell button,#rpTabs button{padding:8px;font-size:15px}#rpTools{gap:4px}.rpScroll{max-height:60vh}.rpShell select{font-size:16px}}
